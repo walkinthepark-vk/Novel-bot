@@ -33,7 +33,7 @@ def main():
         return
 
     app = Application.builder().token(TOKEN).build()
-    app.add_handler(MessageHandler(filters.TEXT & \~filters.COMMAND, handle_message))
+    app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_message))
     print("บอทเริ่มทำงานแล้ว...")
     app.run_polling()
 
