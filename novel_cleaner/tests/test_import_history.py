@@ -22,7 +22,8 @@ class HistoricalImporterTests(unittest.TestCase):
             (root/"result.json").write_text(json.dumps({"id":9,"messages":[
                 {"id":1,"type":"message","file":"../outside.txt"}]}),encoding="utf-8")
             result=import_export(root,Path(tmp)/"db.sqlite3",Path(tmp)/"report.csv")
-            self.assertEqual(result["supported"],0)
+            self.assertEqual(result["supported"],1)
+            self.assertEqual(result["missing"],1)
             self.assertEqual(result["inserted"],0)
 
 if __name__=="__main__": unittest.main()
