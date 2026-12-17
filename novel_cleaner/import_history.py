@@ -119,13 +119,12 @@ def import_export(export_dir,database,report,chat_id=None,dry_run=False):
                 if name_key and row[4]==name_key: reasons.append("ชื่อไฟล์ตรงกันหลังปรับรูปแบบ")
                 if body_hash and row[5]==body_hash: reasons.append("เนื้อหาที่ดึงได้ตรงกัน")
                 if reasons: matches.append((row,reasons))
-            if not dry_run:
-                conn.execute("""INSERT OR IGNORE INTO files
+            conn.execute("""INSERT OR IGNORE INTO files
                     (chat,message,file_unique,filename,size,file_hash,name_key,body_hash,status)
                     VALUES(?,?,?,?,?,?,?,?,'pending')""",
                     (chat_key,message_id,unique,filename,len(data),file_hash,name_key,body_hash))
-                if not dry_run:
-                    conn.commit()
+            if not dry_run:
+                conn.commit()
             counts["inserted"]+=1
             if matches: counts["duplicates"]+=1
             report_rows.append({"status":"POSSIBLE_DUPLICATE" if matches else "INDEXED",
