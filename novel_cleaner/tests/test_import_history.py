@@ -7,12 +7,16 @@ class HistoricalImporterTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp)/"export"; (root/"files").mkdir(parents=True)
             (root/"files"/"Novel.txt").write_text("Sample chapter. "*50,encoding="utf-8")
+            (root/"files"/"Novel (1).txt").write_text("Sample chapter. "*50,encoding="utf-8")
             (root/"result.json").write_text(json.dumps({"id":123,"name":"Test group","messages":[
-                {"id":7,"type":"message","date":"2026-01-01T10:00:00","file":"files/Novel.txt"}]}),encoding="utf-8")
+                {"id":7,"type":"message","date":"2026-01-01T10:00:00","file":"files/Novel.txt"},
+                {"id":8,"type":"message","date":"2026-01-02T10:00:00","file":"files/Novel (1).txt"}]}),encoding="utf-8")
             db=Path(tmp)/"db.sqlite3"; report=Path(tmp)/"report.csv"
+            preview=import_export(root,db,report,dry_run=True)
             first=import_export(root,db,report); second=import_export(root,db,report)
-            self.assertEqual(first["inserted"],1)
-            self.assertEqual(second["already_indexed"],1)
+            self.assertEqual(preview["duplicates"],1)
+            self.assertEqual(first["inserted"],2)
+            self.assertEqual(second["already_indexed"],2)
             self.assertTrue(report.exists())
 
     def test_path_traversal_is_not_read(self):
