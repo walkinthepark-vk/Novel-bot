@@ -124,7 +124,8 @@ def import_export(export_dir,database,report,chat_id=None,dry_run=False):
                     (chat,message,file_unique,filename,size,file_hash,name_key,body_hash,status)
                     VALUES(?,?,?,?,?,?,?,?,'pending')""",
                     (chat_key,message_id,unique,filename,len(data),file_hash,name_key,body_hash))
-                conn.commit()
+                if not dry_run:
+                    conn.commit()
             counts["inserted"]+=1
             if matches: counts["duplicates"]+=1
             report_rows.append({"status":"POSSIBLE_DUPLICATE" if matches else "INDEXED",
@@ -132,7 +133,10 @@ def import_export(export_dir,database,report,chat_id=None,dry_run=False):
                 "duplicate_of":" | ".join(f"#{r[0]} {r[2]}" for r,_ in matches[:10]),
                 "match_reason":" | ".join(sorted({reason for _,rs in matches for reason in rs})),
                 "relative_path":relative})
-    finally: conn.close()
+    finally:
+        if dry_run:
+            conn.rollback()
+        conn.close()
     report=Path(report); report.parent.mkdir(parents=True,exist_ok=True)
     with report.open("w",encoding="utf-8-sig",newline="") as f:
         fields=["status","filename","message_id","date","duplicate_of","match_reason","relative_path"]
