@@ -1,6 +1,6 @@
 import json, tempfile, unittest
 from pathlib import Path
-from import_history import import_export
+from novel_cleaner.import_history import import_export
 
 class HistoricalImporterTests(unittest.TestCase):
     def test_import_and_repeat_is_idempotent(self):
